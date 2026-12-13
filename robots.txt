@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yoshio28.github.io/HarosVeterinaria/sitemap.xml
+Sitemap: https://papaya-kleicha-ef2931.netlify.app/sitemap.xml

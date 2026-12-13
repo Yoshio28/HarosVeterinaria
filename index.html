@@ -6,10 +6,9 @@
 <title>Haros Veterinaria · Hospital veterinario en Hermosillo</title>
 <meta name="claude:search" content="Sitio web de una página para un hospital veterinario: video en loop de un perro y un gato en línea, servicios, horario con el día actual y ubicación. Estilo de cuaderno blanco con un solo acento rojo. Landing page de negocio local.">
 <meta name="description" content="Haros Veterinaria, hospital veterinario en Av. Perimetral Nte. 1169, col. Álvaro Obregón, Hermosillo, Sonora. Lunes a viernes 9–15 y 16–19 h, sábado 9–15 h. Tel. 662 598 5341.">
-<link rel="canonical" href="https://yoshio28.github.io/HarosVeterinaria/">
+<link rel="canonical" href="https://papaya-kleicha-ef2931.netlify.app/">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="index, follow">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,15 +17,15 @@
 <meta property="og:site_name" content="Haros Veterinaria">
 <meta property="og:title" content="Haros Veterinaria · Hospital veterinario en Hermosillo">
 <meta property="og:description" content="Atención veterinaria para perros y gatos en Av. Perimetral Nte. 1169, Hermosillo. Llama al 662 598 5341.">
-<meta property="og:url" content="https://yoshio28.github.io/HarosVeterinaria/">
-<meta property="og:image" content="https://yoshio28.github.io/HarosVeterinaria/assets/og.png">
+<meta property="og:url" content="https://papaya-kleicha-ef2931.netlify.app/">
+<meta property="og:image" content="https://papaya-kleicha-ef2931.netlify.app/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Ilustración de línea de un perro y un gato con el nombre Haros Veterinaria">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Haros Veterinaria · Hospital veterinario en Hermosillo">
 <meta name="twitter:description" content="Atención veterinaria para perros y gatos en Hermosillo. Tel. 662 598 5341.">
-<meta name="twitter:image" content="https://yoshio28.github.io/HarosVeterinaria/assets/og.png">
+<meta name="twitter:image" content="https://papaya-kleicha-ef2931.netlify.app/assets/og.png">
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/hero-poster.webp" as="image" type="image/webp" fetchpriority="high">
@@ -36,8 +35,9 @@
   "@context": "https://schema.org",
   "@type": "VeterinaryCare",
   "name": "Haros Veterinaria",
-  "url": "https://yoshio28.github.io/HarosVeterinaria/",
-  "image": "https://yoshio28.github.io/HarosVeterinaria/assets/og.png",
+  "url": "https://papaya-kleicha-ef2931.netlify.app/",
+  "image": "https://papaya-kleicha-ef2931.netlify.app/assets/og.png",
+  "logo": "https://papaya-kleicha-ef2931.netlify.app/assets/logo-384.webp",
   "telephone": "+52 662 598 5341",
   "address": {
     "@type": "PostalAddress",
@@ -64,13 +64,14 @@
   --color-surface:#f3f5f7;       /* Mist */
   --color-ink:#444444;           /* Graphite */
   --color-ink-muted:#6e6e6e;     /* Ash Gray ajustado a AA para texto */
-  --color-accent:#dd4c4f;        /* Rojo: trazos, subrayados, marca */
-  --color-accent-ink:#c23a3d;    /* Rojo para texto y badge (AA) */
+  --color-accent:#0074a8;        /* Azul Haros: trazos, subrayados, marca */
+  --color-accent-ink:#006a9c;    /* Azul Haros para texto y badge (AA) */
   --color-fog:#e6e7eb;
   --color-border:#d5d6d9;
   --color-icon:#888888;
   --color-black:#000000;
   --color-lime:#d3ffa4;
+  --color-wa:#0f7a3f;
   --font-display:"Inter Tight","Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --step--1:clamp(.8125rem,.79rem + .1vw,.875rem);
@@ -181,6 +182,20 @@ section{padding-block:var(--space-8)}
 .card p{margin-top:var(--space-2);color:var(--color-ink-muted);font-size:15px;line-height:1.6}
 .note{margin-top:var(--space-5);text-align:center;font-size:14px;color:var(--color-ink-muted)}
 
+/* Promociones */
+.visit .panel{background:var(--color-surface);border-color:var(--color-fog)}
+.promos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5)}
+.promo{position:relative;display:flex;flex-direction:column;background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--radius);padding:var(--space-32);transition:transform var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.promo:hover{transform:translateY(-4px);border-color:var(--color-accent)}
+.promo .badge{align-self:flex-start;margin:0 0 var(--space-4)}
+.promo h3{font-family:var(--font-display);font-weight:400;font-size:var(--step-2);line-height:1.15;letter-spacing:0}
+.promo p{margin-top:var(--space-3);color:var(--color-ink-muted);font-size:15px;line-height:1.6;flex:1}
+.promo .btn{margin-top:var(--space-5);align-self:flex-start}
+.btn-wa{background:var(--color-wa);color:#fff}
+.btn-wa:hover{background:#0b6332}
+.promo-art{position:absolute;right:20px;top:20px;width:56px;height:56px;color:var(--color-accent)}
+.promo-art path,.promo-art circle,.promo-art rect{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
 /* Horario + Ubicación */
 .visit .col-a{grid-column:1/span 6}
 .visit .col-b{grid-column:7/span 6}
@@ -197,10 +212,7 @@ section{padding-block:var(--space-8)}
 .hours tr.today th,.hours tr.today td{font-weight:700}
 .hours tr.closed td{color:var(--color-ink-muted)}
 .badge{display:inline-block;background:var(--color-accent-ink);color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:var(--radius-badge);margin-left:8px;vertical-align:2px;line-height:1.4}
-.map{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--color-fog);background:var(--color-surface);aspect-ratio:16/10;position:relative}
-.map svg{width:100%;height:100%}
-.map:hover .pin{transform:translateY(-6px)}
-.pin{transition:transform var(--dur) var(--ease);transform-box:fill-box}
+.map{display:block;width:100%;aspect-ratio:4/3;border:1px solid var(--color-fog);border-radius:12px;background:var(--color-surface)}
 .addr{margin-top:var(--space-5);font-style:normal}
 .addr strong{display:block;font-size:var(--step-1);font-weight:700}
 .panel .cta{justify-content:flex-start;margin-top:var(--space-5)}
@@ -222,6 +234,7 @@ footer .brand{margin-bottom:6px}
 
 @media (max-width:960px){
   .cards{grid-template-columns:repeat(2,1fr)}
+  .promos{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:760px){
   section{padding-block:var(--space-6)}
@@ -250,12 +263,13 @@ footer .brand{margin-bottom:6px}
 <header class="nav">
   <nav class="container" aria-label="Principal">
     <a class="brand" href="#top">
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#dd4c4f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 27c-6-3.6-9.5-7.2-9.5-10.6 0-2.6 1.9-4.4 4.1-4.4 1.9 0 3.6 1.2 5.4 3.4 1.8-2.2 3.5-3.4 5.4-3.4 2.2 0 4.1 1.8 4.1 4.4 0 3.4-3.5 7-9.5 10.6z"/><circle cx="7.5" cy="6.5" r="2.2"/><circle cx="13" cy="4" r="2.2"/><circle cx="19" cy="4" r="2.2"/><circle cx="24.5" cy="6.5" r="2.2"/></g></svg>
+      <img src="assets/mark-96.webp" srcset="assets/mark-96.webp 1x, assets/mark-192.webp 2x" width="44" height="44" alt="">
       <span class="brand-word">Haros<small>Veterinaria</small></span>
     </a>
     <ul>
       <li><a href="#nosotros">Nosotros</a></li>
       <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#promociones">Promociones</a></li>
       <li><a href="#visitanos">Horario</a></li>
       <li class="keep"><a class="nav-tel" href="tel:+526625985341">662 598 5341</a></li>
     </ul>
@@ -382,8 +396,42 @@ footer .brand{margin-bottom:6px}
     </div>
   </section>
 
+  <!-- PROMOCIONES: edita los textos de cada tarjeta y el mensaje del enlace de WhatsApp (parámetro text=) -->
+  <section class="band" id="promociones" aria-labelledby="promo-title">
+    <div class="container">
+      <div class="head center">
+        <span class="eyebrow reveal">Promociones</span>
+        <h2 id="promo-title" class="reveal d1">Promociones del mes</h2>
+        <p class="reveal d2">Escríbenos por WhatsApp y te damos los detalles de cada promoción.</p>
+      </div>
+      <div class="promos">
+        <article class="promo reveal">
+          <svg class="promo-art" viewBox="0 0 56 56" aria-hidden="true"><path d="M38 6l12 12M44 12L22 34l-9 1 1-9L36 4M18 28l8 8M8 48l7-7"/></svg>
+          <span class="badge">Promoción</span>
+          <h3>Vacunación</h3>
+          <p>Protege a tu perro o gato con su esquema de vacunas al día. Pregúntanos por la promoción vigente.</p>
+          <a class="btn btn-wa" href="https://wa.me/526625985341?text=Hola%2C%20Haros%20Veterinaria.%20Me%20interesa%20la%20promoci%C3%B3n%20de%20Vacunaci%C3%B3n.%20%C2%BFMe%20pueden%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" rel="noopener" aria-label="Preguntar por WhatsApp por la promoción de Vacunación"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6a2.8 2.8 0 0 0 1.9-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg>Pedir por WhatsApp</a>
+        </article>
+        <article class="promo reveal d1">
+          <svg class="promo-art" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="18"/><path d="M20 28h16M28 20v16"/></svg>
+          <span class="badge">Promoción</span>
+          <h3>Desparasitación</h3>
+          <p>Desparasitación interna y externa para cachorros, gatitos y adultos. Consulta precios y disponibilidad.</p>
+          <a class="btn btn-wa" href="https://wa.me/526625985341?text=Hola%2C%20Haros%20Veterinaria.%20Me%20interesa%20la%20promoci%C3%B3n%20de%20Desparasitaci%C3%B3n.%20%C2%BFMe%20pueden%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" rel="noopener" aria-label="Preguntar por WhatsApp por la promoción de Desparasitación"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6a2.8 2.8 0 0 0 1.9-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg>Pedir por WhatsApp</a>
+        </article>
+        <article class="promo reveal d2">
+          <svg class="promo-art" viewBox="0 0 56 56" aria-hidden="true"><path d="M6 30h10l4-9 7 18 5-13 3 4h15"/></svg>
+          <span class="badge">Promoción</span>
+          <h3>Chequeo general</h3>
+          <p>Una revisión completa para saber cómo está tu mascota. Escríbenos y agenda con la promoción del mes.</p>
+          <a class="btn btn-wa" href="https://wa.me/526625985341?text=Hola%2C%20Haros%20Veterinaria.%20Me%20interesa%20la%20promoci%C3%B3n%20de%20Chequeo%20general.%20%C2%BFMe%20pueden%20dar%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" rel="noopener" aria-label="Preguntar por WhatsApp por la promoción de Chequeo general"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6a2.8 2.8 0 0 0 1.9-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg>Pedir por WhatsApp</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <!-- HORARIO + UBICACIÓN -->
-  <section class="band visit" id="visitanos" aria-labelledby="visit-title">
+  <section class="visit" id="visitanos" aria-labelledby="visit-title">
     <div class="container">
       <div class="head">
         <span class="eyebrow reveal">Visítanos</span>
@@ -409,19 +457,7 @@ footer .brand{margin-bottom:6px}
         </div>
         <div class="col-b reveal d1">
           <div class="panel">
-            <a class="map" href="https://www.google.com/maps/dir/?api=1&amp;destination=Haros%20Veterinaria%2C%20Av.%20Perimetral%20Nte.%201169%2C%20Alvaro%20Obregon%2C%2083170%20Hermosillo%2C%20Son." target="_blank" rel="noopener" aria-label="Abrir indicaciones en Google Maps hacia Av. Perimetral Nte. 1169, Hermosillo">
-              <svg viewBox="0 0 480 300" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-                <rect width="480" height="300" fill="#f3f5f7"/>
-                <g fill="none" stroke="#e6e7eb" stroke-width="10" stroke-linecap="round">
-                  <path d="M-10 70H490M-10 230H490M90-10V310M210-10V310M380-10V310M-10 150L130 40M300 310L490 170"/>
-                </g>
-                <g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M-10 70H490M-10 230H490M90-10V310M210-10V310M380-10V310"/></g>
-                <path d="M-10 150C120 140 200 160 300 150S440 130 490 140" fill="none" stroke="#d5d6d9" stroke-width="16" stroke-linecap="round"/>
-                <path d="M-10 150C120 140 200 160 300 150S440 130 490 140" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/>
-                <text x="24" y="132" font-family="Inter, sans-serif" font-size="12" fill="#6e6e6e" letter-spacing=".5">Av. Perimetral Nte.</text>
-                <g class="pin"><path d="M262 140c0-18 14-30 30-30s30 12 30 30c0 22-30 46-30 46s-30-24-30-46z" fill="#fff" stroke="#dd4c4f" stroke-width="3"/><path d="M292 160c-6-3.6-9.5-7.2-9.5-10.6 0-2.6 1.9-4.4 4.1-4.4 1.9 0 3.6 1.2 5.4 3.4 1.8-2.2 3.5-3.4 5.4-3.4 2.2 0 4.1 1.8 4.1 4.4 0 3.4-3.5 7-9.5 10.6z" fill="#dd4c4f"/></g>
-              </svg>
-            </a>
+            <iframe class="map" src="https://www.google.com/maps?q=Haros%20Veterinaria%2C%20Av.%20Perimetral%20Nte.%201169%2C%20Alvaro%20Obregon%2C%2083170%20Hermosillo%2C%20Son.&amp;z=16&amp;hl=es&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Mapa interactivo de Google con la ubicación de Haros Veterinaria"></iframe>
             <address class="addr">
               <strong>Haros Veterinaria</strong>
               Av. Perimetral Nte. 1169, Álvaro Obregón<br>83170 Hermosillo, Sonora
@@ -440,10 +476,7 @@ footer .brand{margin-bottom:6px}
 <footer>
   <div class="container">
     <div>
-      <a class="brand" href="#top">
-        <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#dd4c4f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 27c-6-3.6-9.5-7.2-9.5-10.6 0-2.6 1.9-4.4 4.1-4.4 1.9 0 3.6 1.2 5.4 3.4 1.8-2.2 3.5-3.4 5.4-3.4 2.2 0 4.1 1.8 4.1 4.4 0 3.4-3.5 7-9.5 10.6z"/><circle cx="7.5" cy="6.5" r="2.2"/><circle cx="13" cy="4" r="2.2"/><circle cx="19" cy="4" r="2.2"/><circle cx="24.5" cy="6.5" r="2.2"/></g></svg>
-        <span class="brand-word" style="font-size:18px">Haros<small>Veterinaria</small></span>
-      </a>
+      <a class="brand" href="#top"><img src="assets/logo-384.webp" width="120" height="120" alt="Logotipo de Haros Veterinaria" loading="lazy"></a>
       <p>Hospital veterinario en Hermosillo, Sonora.</p>
     </div>
     <div>

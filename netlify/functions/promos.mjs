@@ -1,38 +1,44 @@
 // Promociones de Haros Veterinaria.
 // GET    /api/promos          -> promociones vigentes hoy (hora de Hermosillo), público
 // GET    /api/promos?all=1    -> todas (requiere contraseña)
-// POST   /api/promos          -> crea una promoción {title, description, start, end} (requiere contraseña)
-// DELETE /api/promos?id=...   -> elimina una promoción (requiere contraseña)
-// La contraseña se define en Netlify: Site configuration → Environment variables → ADMIN_PASSWORD
-// y se envía en el encabezado "x-admin-password".
+// POST   /api/promos          -> crea {title, description, price, image, start, end} (requiere contraseña)
+// PUT    /api/promos?id=...   -> edita una promoción (requiere contraseña)
+// DELETE /api/promos?id=...   -> elimina una promoción y su foto (requiere contraseña)
 import { getStore } from "@netlify/blobs";
-import { timingSafeEqual, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { json, authorized, todayHermosillo, cleanImage, cleanPrice, text, deleteImage } from "../lib/common.mjs";
 
 const KEY = "list";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-const json = (data, status = 200) =>
-  new Response(JSON.stringify(data), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
-  });
-
-const todayHermosillo = () => new Date(Date.now() - 7 * 3600e3).toISOString().slice(0, 10);
-
-function authorized(req) {
-  const expected = process.env.ADMIN_PASSWORD || "";
-  const given = req.headers.get("x-admin-password") || "";
-  if (!expected) return false;
-  const a = Buffer.from(expected), b = Buffer.from(given);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
+const PLACEHOLDER_PRICE = 299; // precio de ejemplo para promociones creadas antes de pedir precio
 const validDate = (d) => DATE.test(d) && !Number.isNaN(Date.parse(d + "T00:00:00Z"));
+
+function read(body, prev = {}) {
+  const p = {
+    title: text(body.title ?? prev.title, 80),
+    description: text(body.description ?? prev.description, 280),
+    start: String(body.start ?? prev.start ?? ""),
+    end: String(body.end ?? prev.end ?? ""),
+    price: cleanPrice(body.price ?? prev.price),
+    image: "image" in body ? cleanImage(body.image) : (prev.image || ""),
+  };
+  if (!p.title) return { error: "Escribe el nombre de la promoción." };
+  if (p.price === null) return { error: "Escribe un precio válido." };
+  if (!validDate(p.start) || !validDate(p.end)) return { error: "Fechas inválidas." };
+  if (p.end < p.start) return { error: "La fecha de terminación no puede ser antes de la de inicio." };
+  return { p };
+}
 
 export default async (req) => {
   const store = getStore("promos");
   const url = new URL(req.url);
-  const list = (await store.get(KEY, { type: "json" })) || [];
+  let list = (await store.get(KEY, { type: "json" })) || [];
+
+  // Las promociones creadas antes de existir el campo de precio reciben un precio de ejemplo.
+  if (list.some((p) => p.price === undefined || p.price === null)) {
+    list = list.map((p) => (p.price === undefined || p.price === null ? { ...p, price: PLACEHOLDER_PRICE, placeholder: true } : p));
+    await store.setJSON(KEY, list);
+  }
 
   if (req.method === "GET") {
     if (url.searchParams.get("all") === "1") {
@@ -40,33 +46,40 @@ export default async (req) => {
       return json(list);
     }
     const t = todayHermosillo();
-    return json(list.filter((p) => p.start <= t && t <= p.end));
+    return json(list.filter((p) => p.start <= t && t <= p.end).map(({ placeholder, ...p }) => p));
   }
 
   if (!authorized(req)) return json({ error: "Contraseña incorrecta." }, 401);
+  const id = url.searchParams.get("id");
 
-  if (req.method === "POST") {
+  if (req.method === "POST" || req.method === "PUT") {
     let body;
     try { body = await req.json(); } catch { return json({ error: "Datos inválidos." }, 400); }
-    const title = String(body.title || "").trim().slice(0, 80);
-    const description = String(body.description || "").trim().slice(0, 280);
-    const start = String(body.start || "");
-    const end = String(body.end || "");
-    if (!title) return json({ error: "Escribe el nombre de la promoción." }, 400);
-    if (!validDate(start) || !validDate(end)) return json({ error: "Fechas inválidas." }, 400);
-    if (end < start) return json({ error: "La fecha de terminación no puede ser antes de la de inicio." }, 400);
-    if (list.length >= 100) return json({ error: "Hay demasiadas promociones guardadas; elimina algunas." }, 400);
-    const promo = { id: randomUUID(), title, description, start, end, created: new Date().toISOString() };
-    list.push(promo);
+    if (req.method === "POST") {
+      if (list.length >= 100) return json({ error: "Hay demasiadas promociones guardadas; elimina algunas." }, 400);
+      const { p, error } = read(body);
+      if (error) return json({ error }, 400);
+      const promo = { id: randomUUID(), ...p, created: new Date().toISOString() };
+      list.push(promo);
+      await store.setJSON(KEY, list);
+      return json(promo, 201);
+    }
+    const i = list.findIndex((p) => p.id === id);
+    if (i < 0) return json({ error: "No existe esa promoción." }, 404);
+    const { p, error } = read(body, list[i]);
+    if (error) return json({ error }, 400);
+    if (list[i].image && list[i].image !== p.image) await deleteImage(list[i].image);
+    const { placeholder, ...prev } = list[i];
+    list[i] = { ...prev, ...p, updated: new Date().toISOString() };
     await store.setJSON(KEY, list);
-    return json(promo, 201);
+    return json(list[i]);
   }
 
   if (req.method === "DELETE") {
-    const id = url.searchParams.get("id");
-    const next = list.filter((p) => p.id !== id);
-    if (next.length === list.length) return json({ error: "No existe esa promoción." }, 404);
-    await store.setJSON(KEY, next);
+    const gone = list.find((p) => p.id === id);
+    if (!gone) return json({ error: "No existe esa promoción." }, 404);
+    await store.setJSON(KEY, list.filter((p) => p.id !== id));
+    await deleteImage(gone.image);
     return json({ ok: true });
   }
 

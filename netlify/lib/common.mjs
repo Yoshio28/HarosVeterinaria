@@ -19,7 +19,8 @@ export function authorized(req) {
 
 export const todayHermosillo = () => new Date(Date.now() - 7 * 3600e3).toISOString().slice(0, 10);
 
-const IMG = /^\/api\/img\/[0-9a-f-]{36}$/;
+// Fotos subidas (/api/img/...) o ilustraciones incluidas en el sitio (/assets/products/...).
+const IMG = /^(\/api\/img\/[0-9a-f-]{36}|\/assets\/products\/[a-z0-9-]+\.webp)$/;
 export const cleanImage = (v) => (typeof v === "string" && IMG.test(v) ? v : "");
 
 // Precio en pesos: número entre 0 y 1,000,000, o null si no es válido.
@@ -32,7 +33,7 @@ export function cleanPrice(v) {
 export const text = (v, max) => String(v ?? "").trim().slice(0, max);
 
 export async function deleteImage(url) {
-  if (!cleanImage(url)) return;
+  if (!cleanImage(url) || !url.startsWith("/api/img/")) return;
   try { await getStore("images").delete(url.split("/").pop()); } catch {}
 }
 

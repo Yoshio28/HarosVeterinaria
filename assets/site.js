@@ -2,6 +2,26 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   document.getElementById('year').textContent = new Date().getFullYear();
 
+  /* Navbar fijo: borde al bajar, menú en celular y sección activa */
+  var nav = document.querySelector('.nav'), menuBtn = document.getElementById('menu-btn'), links = document.getElementById('nav-links');
+  function onScrollNav(){ nav.classList.toggle('scrolled', window.scrollY > 8); }
+  onScrollNav(); window.addEventListener('scroll', onScrollNav, { passive: true });
+  function closeMenu(){ links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+  menuBtn.addEventListener('click', function(){ var o = links.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', String(o)); });
+  links.addEventListener('click', function(e){ if(e.target.closest('a')) closeMenu(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeMenu(); });
+  document.addEventListener('click', function(e){ if(!nav.contains(e.target)) closeMenu(); });
+  if('IntersectionObserver' in window){
+    var navLinks = [].slice.call(links.querySelectorAll('a[href^="#"]'));
+    var secIO = new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(!en.isIntersecting) return;
+        navLinks.forEach(function(a){ a.setAttribute('aria-current', a.getAttribute('href') === '#' + en.target.id ? 'true' : 'false'); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    navLinks.forEach(function(a){ var sec = document.querySelector(a.getAttribute('href')); if(sec) secIO.observe(sec); });
+  }
+
   /* Video: con reduced-motion solo el póster */
   var v = document.getElementById('hero-video');
   function syncVideo(){
@@ -147,46 +167,56 @@
     api('/api/promos?id=' + encodeURIComponent(pr.id), { method: 'DELETE', headers: hdr() }).then(loadPromos, function(e){ alert(e.message); });
   }
 
-  /* --- Servicios --- */
-  var services = null;
-  function serviceCard(sv, admin, i){
-    var a = el('article', 'card reveal in' + (i ? ' d' + i : '')); a.dataset.id = sv.id;
-    if(sv.image) a.appendChild(img(sv.image, sv.title));
-    else { var t = document.createElement('template'); t.innerHTML = icons[sv.id] || GENERIC; a.appendChild(t.content.firstChild); }
-    var h = el('h3', null, sv.title);
-    if(admin && sv.placeholder) h.appendChild(chip('Precio de ejemplo', true));
-    a.appendChild(h);
-    a.appendChild(el('p', null, sv.description || ''));
-    if(sv.price != null) a.appendChild(priceEl(sv.price));
-    a.appendChild(waBtn('Preguntar', 'Hola, Haros Veterinaria. Quiero información sobre: ' + sv.title + '.', 'Preguntar por WhatsApp sobre ' + sv.title, 'btn btn-wa sm'));
-    if(admin){
-      var act = el('div', 'actions');
-      var ed = el('button', 'edit', 'Editar'); ed.type = 'button'; ed.addEventListener('click', function(){ openService(sv); });
-      var del = el('button', 'del', 'Eliminar'); del.type = 'button'; del.addEventListener('click', function(){ removeService(sv); });
-      ed.setAttribute('aria-label', 'Editar servicio ' + sv.title); del.setAttribute('aria-label', 'Eliminar servicio ' + sv.title);
-      act.appendChild(ed); act.appendChild(del); a.appendChild(act);
+  /* --- Catálogos administrables: servicios y accesorios --- */
+  function Catalog(o){
+    var c = { o: o, items: null };
+    function card(it, admin, i){
+      var a = el('article', 'card reveal in' + (i % 4 ? ' d' + (i % 4) : '')); a.dataset.id = it.id;
+      if(it.image) a.appendChild(img(it.image, it.title));
+      else { var t = document.createElement('template'); t.innerHTML = (o.icons && o.icons[it.id]) || GENERIC; a.appendChild(t.content.firstChild); }
+      var h = el('h3', null, it.title);
+      if(admin && it.placeholder) h.appendChild(chip('Precio de ejemplo', true));
+      a.appendChild(h);
+      a.appendChild(el('p', null, it.description || ''));
+      if(it.price != null) a.appendChild(priceEl(it.price));
+      a.appendChild(waBtn(o.waLabel, o.waMsg(it.title), o.waLabel + ' por WhatsApp: ' + it.title, 'btn btn-wa sm'));
+      if(admin){
+        var act = el('div', 'actions');
+        var ed = el('button', 'edit', 'Editar'); ed.type = 'button'; ed.addEventListener('click', function(){ openItem(c, it); });
+        var del = el('button', 'del', 'Eliminar'); del.type = 'button'; del.addEventListener('click', function(){ c.remove(it); });
+        ed.setAttribute('aria-label', 'Editar ' + o.noun + ' ' + it.title); del.setAttribute('aria-label', 'Eliminar ' + o.noun + ' ' + it.title);
+        act.appendChild(ed); act.appendChild(del); a.appendChild(act);
+      }
+      return a;
     }
-    return a;
+    c.render = function(){
+      if(!c.items) return;
+      var admin = isAdmin();
+      o.list.textContent = '';
+      c.items.forEach(function(it, i){ o.list.appendChild(card(it, admin, i)); });
+    };
+    c.load = function(){
+      o.bar.hidden = !isAdmin();
+      return api(o.api + (isAdmin() ? '?all=1' : ''), { headers: hdr(), cache: 'no-store' })
+        .then(function(items){ if(Array.isArray(items)){ c.items = items; c.render(); } })
+        .catch(function(){ /* se queda el contenido escrito en el HTML */ });
+    };
+    c.remove = function(it){
+      if(!window.confirm('¿Eliminar ' + o.article + ' ' + o.noun + ' "' + it.title + '"?')) return;
+      api(o.api + '?id=' + encodeURIComponent(it.id), { method: 'DELETE', headers: hdr() }).then(c.load, function(e){ alert(e.message); });
+    };
+    o.add.addEventListener('click', function(){ openItem(c, null); });
+    return c;
   }
-  function renderServices(){
-    if(!services) return;
-    var admin = isAdmin();
-    slist.textContent = '';
-    services.forEach(function(sv, i){ slist.appendChild(serviceCard(sv, admin, i)); });
-  }
-  function loadServices(){
-    var admin = isAdmin();
-    return api('/api/services' + (admin ? '?all=1' : ''), { headers: hdr(), cache: 'no-store' })
-      .then(function(items){ if(Array.isArray(items) && items.length){ services = items; renderServices(); } })
-      .catch(function(){ /* se quedan los servicios escritos en el HTML */ });
-  }
+  var services = Catalog({ api: '/api/services', list: slist, bar: document.getElementById('serv-admin'), add: document.getElementById('add-service'),
+    noun: 'servicio', article: 'el', icons: icons, waLabel: 'Preguntar',
+    waMsg: function(t){ return 'Hola, Haros Veterinaria. Quiero información sobre: ' + t + '.'; } });
+  var products = Catalog({ api: '/api/products', list: document.getElementById('prod-list'), bar: document.getElementById('prod-admin'), add: document.getElementById('add-product'),
+    noun: 'accesorio', article: 'el', waLabel: 'Preguntar disponibilidad',
+    waMsg: function(t){ return 'Hola, Haros Veterinaria. ¿Tienen disponible: ' + t + '? Me gustaría saber tallas, colores y precio.'; } });
+  var catalogs = [services, products];
 
-  function removeService(sv){
-    if(!window.confirm('¿Eliminar el servicio "' + sv.title + '"?')) return;
-    api('/api/services?id=' + encodeURIComponent(sv.id), { method: 'DELETE', headers: hdr() }).then(loadServices, function(e){ alert(e.message); });
-  }
-  var servBar = document.getElementById('serv-admin');
-  function load(){ bar.hidden = servBar.hidden = !isAdmin(); return Promise.all([loadPromos(), loadServices()]); }
+  function load(){ bar.hidden = !isAdmin(); return Promise.all([loadPromos()].concat(catalogs.map(function(c){ return c.load(); }))); }
 
   /* --- Campo de foto (reutilizable) --- */
   function photoField(prefix){
@@ -234,20 +264,21 @@
   }
 
   /* --- Diálogos --- */
-  var dLogin = document.getElementById('dlg-login'), dPromo = document.getElementById('dlg-promo'), dServ = document.getElementById('dlg-service');
-  [dLogin, dPromo, dServ].forEach(function(d){
+  var dLogin = document.getElementById('dlg-login'), dPromo = document.getElementById('dlg-promo'), dItem = document.getElementById('dlg-service');
+  [dLogin, dPromo, dItem].forEach(function(d){
     d.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click', function(){ d.close(); }); });
   });
-  var promoPhoto = photoField('p'), servPhoto = photoField('s');
+  var promoPhoto = photoField('p'), itemPhoto = photoField('s');
 
   function openLogin(e){
     if(e) e.preventDefault();
-    if(isAdmin()){ bar.hidden = servBar.hidden = false; document.getElementById('promociones').scrollIntoView(); return; }
+    if(isAdmin()){ load(); document.getElementById('promociones').scrollIntoView(); return; }
     document.getElementById('login-err').textContent = '';
     dLogin.showModal();
   }
   document.getElementById('admin-link').addEventListener('click', openLogin);
   if(location.hash === '#admin') openLogin();
+  window.addEventListener('hashchange', function(){ if(location.hash === '#admin') openLogin(); });
 
   document.getElementById('form-login').addEventListener('submit', function(e){
     e.preventDefault();
@@ -294,31 +325,33 @@
     }).then(function(){ btn.disabled = false; dPromo.close(); loadPromos(); }, function(e2){ btn.disabled = false; err.textContent = e2.message; });
   });
 
-  var editingServ = null;
-  function openService(sv){
-    editingServ = sv || null;
+  var editing = { cat: null, item: null };
+  function openItem(cat, it){
+    editing = { cat: cat, item: it || null };
+    var n = cat.o.noun;
     document.getElementById('service-err').textContent = '';
-    document.getElementById('dlg-service-title').textContent = sv ? 'Editar servicio' : 'Nuevo servicio';
-    document.getElementById('service-save').textContent = sv ? 'Guardar cambios' : 'Agregar servicio';
-    document.getElementById('s-title').value = sv ? sv.title : '';
-    document.getElementById('s-desc').value = sv ? (sv.description || '') : '';
-    document.getElementById('s-price').value = sv && sv.price != null ? sv.price : '';
-    servPhoto.set(sv ? sv.image : '');
-    dServ.showModal();
+    document.getElementById('dlg-service-title').textContent = (it ? 'Editar ' : 'Nuevo ') + n;
+    document.getElementById('s-title-label').textContent = 'Nombre del ' + n;
+    document.getElementById('service-save').textContent = it ? 'Guardar cambios' : 'Agregar ' + n;
+    document.getElementById('s-title').value = it ? it.title : '';
+    document.getElementById('s-desc').value = it ? (it.description || '') : '';
+    document.getElementById('s-price').value = it && it.price != null ? it.price : '';
+    itemPhoto.set(it ? it.image : '');
+    dItem.showModal();
   }
-  document.getElementById('add-service').addEventListener('click', function(){ openService(null); });
   document.getElementById('form-service').addEventListener('submit', function(e){
     e.preventDefault();
+    var cat = editing.cat, n = cat.o.noun;
     var err = document.getElementById('service-err'), btn = document.getElementById('service-save');
     var data = { title: document.getElementById('s-title').value.trim(), description: document.getElementById('s-desc').value.trim(), price: document.getElementById('s-price').value };
-    if(!data.title){ err.textContent = 'Escribe el nombre del servicio.'; return; }
-    if(data.price === ''){ err.textContent = 'Escribe el precio del servicio.'; return; }
+    if(!data.title){ err.textContent = 'Escribe el nombre del ' + n + '.'; return; }
+    if(data.price === ''){ err.textContent = 'Escribe el precio del ' + n + '.'; return; }
     btn.disabled = true; err.textContent = 'Guardando…';
-    servPhoto.value().then(function(url){
+    itemPhoto.value().then(function(url){
       data.image = url;
-      var ed = editingServ;
-      return api('/api/services' + (ed ? '?id=' + encodeURIComponent(ed.id) : ''), { method: ed ? 'PUT' : 'POST', headers: hdr({ 'content-type': 'application/json' }), body: JSON.stringify(data) });
-    }).then(function(){ btn.disabled = false; dServ.close(); loadServices(); }, function(e2){ btn.disabled = false; err.textContent = e2.message; });
+      var ed = editing.item;
+      return api(cat.o.api + (ed ? '?id=' + encodeURIComponent(ed.id) : ''), { method: ed ? 'PUT' : 'POST', headers: hdr({ 'content-type': 'application/json' }), body: JSON.stringify(data) });
+    }).then(function(){ btn.disabled = false; dItem.close(); cat.load(); }, function(e2){ btn.disabled = false; err.textContent = e2.message; });
   });
 
   load();

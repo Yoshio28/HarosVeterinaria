@@ -4,9 +4,10 @@
 // POST   /api/promos          -> crea {title, description, price, image, start, end} (requiere contraseña)
 // PUT    /api/promos?id=...   -> edita una promoción (requiere contraseña)
 // DELETE /api/promos?id=...   -> elimina una promoción y su foto (requiere contraseña)
+// Las promociones vencidas se eliminan solas: aquí en cada lectura y a diario en promos-cleanup.mjs.
 import { getStore } from "@netlify/blobs";
 import { randomUUID } from "node:crypto";
-import { json, authorized, todayHermosillo, cleanImage, cleanPrice, text, deleteImage } from "../lib/common.mjs";
+import { json, authorized, todayHermosillo, cleanImage, cleanPrice, text, deleteImage, pruneExpired } from "../lib/common.mjs";
 
 const KEY = "list";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -26,6 +27,7 @@ function read(body, prev = {}) {
   if (p.price === null) return { error: "Escribe un precio válido." };
   if (!validDate(p.start) || !validDate(p.end)) return { error: "Fechas inválidas." };
   if (p.end < p.start) return { error: "La fecha de terminación no puede ser antes de la de inicio." };
+  if (p.end < todayHermosillo()) return { error: "La fecha de terminación ya pasó." };
   return { p };
 }
 
@@ -35,10 +37,14 @@ export default async (req) => {
   let list = (await store.get(KEY, { type: "json" })) || [];
 
   // Las promociones creadas antes de existir el campo de precio reciben un precio de ejemplo.
+  let dirty = false;
   if (list.some((p) => p.price === undefined || p.price === null)) {
     list = list.map((p) => (p.price === undefined || p.price === null ? { ...p, price: PLACEHOLDER_PRICE, placeholder: true } : p));
-    await store.setJSON(KEY, list);
+    dirty = true;
   }
+  const pruned = await pruneExpired(list);
+  if (pruned.removed.length) { list = pruned.list; dirty = true; }
+  if (dirty) await store.setJSON(KEY, list);
 
   if (req.method === "GET") {
     if (url.searchParams.get("all") === "1") {

@@ -202,7 +202,7 @@ section{padding-block:var(--space-8)}
 .cta.left{justify-content:flex-start;margin-top:var(--space-5)}
 .promo .dates{display:flex;align-items:center;gap:6px;margin-top:var(--space-3);font-size:13px;color:var(--color-ink-muted)}
 .promo .dates svg{width:16px;height:16px;flex:none}
-.promo .del{margin-top:var(--space-3);align-self:flex-start;background:none;border:0;padding:0;min-height:44px;font:inherit;font-size:14px;color:#b3261e;text-decoration:underline;cursor:pointer}
+.del{margin-top:var(--space-2);align-self:flex-start;background:none;border:0;padding:0;min-height:44px;font:inherit;font-size:14px;color:#b3261e;text-decoration:underline;cursor:pointer}
 .chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:var(--radius-badge);border:1px solid var(--color-border);margin-left:6px;vertical-align:2px;color:var(--color-ink-muted)}
 .empty{text-align:center;color:var(--color-ink-muted);display:flex;flex-direction:column;align-items:center;gap:var(--space-4)}
 .promos:empty,.empty[hidden]{display:none}
@@ -248,6 +248,8 @@ dialog input,dialog textarea{width:100%;font:inherit;font-size:16px;letter-spaci
 dialog input:focus,dialog textarea:focus{outline:2px solid var(--color-accent);outline-offset:1px}
 dialog .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-3)}
 .muted{color:var(--color-ink-muted);font-weight:400}
+.hint{font-size:13px;margin-top:var(--space-3);line-height:1.5}
+.card .actions{display:flex;gap:var(--space-4)}
 .err{color:#b3261e;font-size:14px;min-height:1.4em;margin-top:var(--space-3)}
 
 /* Horario + Ubicación */
@@ -428,6 +430,10 @@ footer .brand{margin-bottom:6px}
       <div class="head center">
         <span class="eyebrow reveal">Servicios</span>
         <h2 id="serv-title" class="reveal d1">Cómo podemos ayudarte</h2>
+      </div>
+      <div class="admin-bar" id="serv-admin" hidden>
+        <span>Modo administrador</span>
+        <button class="btn btn-primary" type="button" id="add-service">+ Agregar servicio</button>
       </div>
       <div class="cards" id="serv-list">
         <article class="card reveal" data-id="consulta">
@@ -624,6 +630,7 @@ footer .brand{margin-bottom:6px}
       <div><label for="p-start">Fecha de inicio</label><input id="p-start" name="start" type="date" required></div>
       <div><label for="p-end">Fecha de terminación</label><input id="p-end" name="end" type="date" required></div>
     </div>
+    <p class="muted hint">La promoción se mostrará desde la fecha de inicio y se eliminará sola al día siguiente de la fecha de terminación.</p>
     <p class="err" id="promo-err" role="alert"></p>
     <div class="cta left">
       <button class="btn btn-primary" type="submit" id="promo-save">Guardar promoción</button>

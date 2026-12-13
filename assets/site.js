@@ -77,6 +77,7 @@
   var waIcon = document.querySelector('.btn-wa svg').outerHTML;
   var icons = {};
   [].forEach.call(slist.querySelectorAll('.card[data-id]'), function(c){ var i = c.querySelector('.ico'); if(i) icons[c.dataset.id] = i.outerHTML; });
+  var GENERIC = '<svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="25" r="7"/><circle cx="10" cy="16" r="3.5"/><circle cx="16.5" cy="9.5" r="3.5"/><circle cx="23.5" cy="9.5" r="3.5"/><circle cx="30" cy="16" r="3.5"/></svg>';
   var MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   var money = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 2, minimumFractionDigits: 0 });
   function todayH(){ return new Date(Date.now() - 7*3600e3).toISOString().slice(0,10); }
@@ -151,14 +152,20 @@
   function serviceCard(sv, admin, i){
     var a = el('article', 'card reveal in' + (i ? ' d' + i : '')); a.dataset.id = sv.id;
     if(sv.image) a.appendChild(img(sv.image, sv.title));
-    else if(icons[sv.id]){ var t = document.createElement('template'); t.innerHTML = icons[sv.id]; a.appendChild(t.content.firstChild); }
+    else { var t = document.createElement('template'); t.innerHTML = icons[sv.id] || GENERIC; a.appendChild(t.content.firstChild); }
     var h = el('h3', null, sv.title);
     if(admin && sv.placeholder) h.appendChild(chip('Precio de ejemplo', true));
     a.appendChild(h);
     a.appendChild(el('p', null, sv.description || ''));
     if(sv.price != null) a.appendChild(priceEl(sv.price));
     a.appendChild(waBtn('Preguntar', 'Hola, Haros Veterinaria. Quiero información sobre: ' + sv.title + '.', 'Preguntar por WhatsApp sobre ' + sv.title, 'btn btn-wa sm'));
-    if(admin){ var ed = el('button', 'edit', 'Editar servicio'); ed.type = 'button'; ed.addEventListener('click', function(){ openService(sv); }); a.appendChild(ed); }
+    if(admin){
+      var act = el('div', 'actions');
+      var ed = el('button', 'edit', 'Editar'); ed.type = 'button'; ed.addEventListener('click', function(){ openService(sv); });
+      var del = el('button', 'del', 'Eliminar'); del.type = 'button'; del.addEventListener('click', function(){ removeService(sv); });
+      ed.setAttribute('aria-label', 'Editar servicio ' + sv.title); del.setAttribute('aria-label', 'Eliminar servicio ' + sv.title);
+      act.appendChild(ed); act.appendChild(del); a.appendChild(act);
+    }
     return a;
   }
   function renderServices(){
@@ -174,7 +181,12 @@
       .catch(function(){ /* se quedan los servicios escritos en el HTML */ });
   }
 
-  function load(){ bar.hidden = !isAdmin(); return Promise.all([loadPromos(), loadServices()]); }
+  function removeService(sv){
+    if(!window.confirm('¿Eliminar el servicio "' + sv.title + '"?')) return;
+    api('/api/services?id=' + encodeURIComponent(sv.id), { method: 'DELETE', headers: hdr() }).then(loadServices, function(e){ alert(e.message); });
+  }
+  var servBar = document.getElementById('serv-admin');
+  function load(){ bar.hidden = servBar.hidden = !isAdmin(); return Promise.all([loadPromos(), loadServices()]); }
 
   /* --- Campo de foto (reutilizable) --- */
   function photoField(prefix){
@@ -230,7 +242,7 @@
 
   function openLogin(e){
     if(e) e.preventDefault();
-    if(isAdmin()){ bar.hidden = false; document.getElementById('promociones').scrollIntoView(); return; }
+    if(isAdmin()){ bar.hidden = servBar.hidden = false; document.getElementById('promociones').scrollIntoView(); return; }
     document.getElementById('login-err').textContent = '';
     dLogin.showModal();
   }
@@ -284,14 +296,17 @@
 
   var editingServ = null;
   function openService(sv){
-    editingServ = sv;
+    editingServ = sv || null;
     document.getElementById('service-err').textContent = '';
-    document.getElementById('s-title').value = sv.title;
-    document.getElementById('s-desc').value = sv.description || '';
-    document.getElementById('s-price').value = sv.price != null ? sv.price : '';
-    servPhoto.set(sv.image);
+    document.getElementById('dlg-service-title').textContent = sv ? 'Editar servicio' : 'Nuevo servicio';
+    document.getElementById('service-save').textContent = sv ? 'Guardar cambios' : 'Agregar servicio';
+    document.getElementById('s-title').value = sv ? sv.title : '';
+    document.getElementById('s-desc').value = sv ? (sv.description || '') : '';
+    document.getElementById('s-price').value = sv && sv.price != null ? sv.price : '';
+    servPhoto.set(sv ? sv.image : '');
     dServ.showModal();
   }
+  document.getElementById('add-service').addEventListener('click', function(){ openService(null); });
   document.getElementById('form-service').addEventListener('submit', function(e){
     e.preventDefault();
     var err = document.getElementById('service-err'), btn = document.getElementById('service-save');
@@ -301,7 +316,8 @@
     btn.disabled = true; err.textContent = 'Guardando…';
     servPhoto.value().then(function(url){
       data.image = url;
-      return api('/api/services?id=' + encodeURIComponent(editingServ.id), { method: 'PUT', headers: hdr({ 'content-type': 'application/json' }), body: JSON.stringify(data) });
+      var ed = editingServ;
+      return api('/api/services' + (ed ? '?id=' + encodeURIComponent(ed.id) : ''), { method: ed ? 'PUT' : 'POST', headers: hdr({ 'content-type': 'application/json' }), body: JSON.stringify(data) });
     }).then(function(){ btn.disabled = false; dServ.close(); loadServices(); }, function(e2){ btn.disabled = false; err.textContent = e2.message; });
   });
 

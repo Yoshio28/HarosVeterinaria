@@ -35,3 +35,13 @@ export async function deleteImage(url) {
   if (!cleanImage(url)) return;
   try { await getStore("images").delete(url.split("/").pop()); } catch {}
 }
+
+// Quita de la lista las promociones cuya fecha de terminación ya pasó (hora de Hermosillo)
+// y borra sus fotos. Devuelve { list, removed }.
+export async function pruneExpired(list) {
+  const t = todayHermosillo();
+  const keep = [], removed = [];
+  for (const p of list) (p.end && p.end < t ? removed : keep).push(p);
+  for (const p of removed) await deleteImage(p.image);
+  return { list: keep, removed };
+}
